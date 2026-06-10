@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:sustainable_travel_app/services/route_service.dart';
 import 'package:sustainable_travel_app/services/environmental_data_service.dart';
 import 'package:sustainable_travel_app/services/prediction_service.dart';
+import 'package:sustainable_travel_app/services/location_service.dart';
 import 'package:sustainable_travel_app/models/route_data.dart';
 import 'package:sustainable_travel_app/models/route_option.dart';
 import 'package:sustainable_travel_app/route/route_result_page.dart';
@@ -274,73 +275,48 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
     }
   }
 
-  /// Load EV charging stations near the route
+  /// Load ALL EV charging stations (not just near the route)
   Future<void> _loadEVChargers() async {
-    if (_selectedRoute == null) return;
-
     setState(() => _loadingChargers = true);
 
     try {
-      final routePoints = _selectedRoute!.routeData.points;
+      // Use LocationService to get ALL EV stations from local data
+      final locationService = LocationService();
+      final allStations = await locationService.getAllEVStations();
 
-      // Sample points along route (every 2km)
-      List<LatLng> samplePoints = [];
-      double interval = 2000;
-      double accumulated = 0;
+      // If we have a selected route, calculate distance from route for each station
+      List<Map<String, dynamic>> chargersWithDistance = [];
 
-      for (int i = 0; i < routePoints.length - 1; i++) {
-        final from = routePoints[i];
-        final to = routePoints[i + 1];
-        final segmentDist = const Distance().distance(from, to);
+      if (_selectedRoute != null) {
+        final routePoints = _selectedRoute!.routeData.points;
 
-        if (accumulated + segmentDist > interval) {
-          double ratio = (interval - accumulated) / segmentDist;
-          double lat = from.latitude + (to.latitude - from.latitude) * ratio;
-          double lng = from.longitude + (to.longitude - from.longitude) * ratio;
-          samplePoints.add(LatLng(lat, lng));
-          accumulated = 0;
-        } else {
-          accumulated += segmentDist;
-        }
-      }
-
-      samplePoints.add(widget.fromLocation);
-      samplePoints.add(widget.toLocation);
-
-      Set<String> chargerIds = {};
-      List<Map<String, dynamic>> allChargers = [];
-
-      for (var point in samplePoints) {
-        final chargers = await _envService.findEVChargersORS(point, 2000);
-        for (var charger in chargers) {
-          if (!chargerIds.contains(charger['id'])) {
-            chargerIds.add(charger['id']);
-
-            double minDist = double.infinity;
-            for (var routePoint in routePoints) {
-              double dist = const Distance().distance(
-                charger['location'],
-                routePoint,
-              );
-              if (dist < minDist) minDist = dist;
-            }
-
-            charger['distanceFromRoute'] = minDist;
-            allChargers.add(charger);
+        for (var station in allStations) {
+          double minDist = double.infinity;
+          for (var routePoint in routePoints) {
+            double dist = const Distance().distance(
+              station['location'],
+              routePoint,
+            );
+            if (dist < minDist) minDist = dist;
           }
+          station['distanceFromRoute'] = minDist;
+          chargersWithDistance.add(station);
         }
-      }
 
-      allChargers.sort(
-        (a, b) => a['distanceFromRoute'].compareTo(b['distanceFromRoute']),
-      );
+        // Sort by distance from route
+        chargersWithDistance.sort(
+          (a, b) => a['distanceFromRoute'].compareTo(b['distanceFromRoute']),
+        );
+      } else {
+        chargersWithDistance = allStations;
+      }
 
       setState(() {
-        _evChargers = allChargers.take(10).toList();
+        _evChargers = chargersWithDistance;
         _loadingChargers = false;
       });
 
-      debugPrint('✅ Found ${_evChargers.length} EV charging stations');
+      debugPrint('✅ Found ${_evChargers.length} EV charging stations (ALL)');
     } catch (e) {
       debugPrint('❌ Error loading EV chargers: $e');
       setState(() => _loadingChargers = false);
@@ -532,7 +508,6 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
     final trafficLevel = (option.routeData.trafficLevel * 100).round();
     final aqiValue = option.routeData.averageAQI.round();
     final elevationGain = option.routeData.totalElevationGain.round();
-    final treesEquivalent = (co2Saved / 22000).abs().ceil();
 
     final showPoints = option.type != 'QUICKEST';
     final points = showPoints ? option.ecoPoints : 0;
@@ -685,14 +660,14 @@ class _RouteSelectionScreenState extends State<RouteSelectionScreen> {
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: Colors.green.withAlpha(77)),
                 ),
-                child: Row(
+                child: const Row(
                   children: [
-                    const Icon(Icons.eco, color: Colors.green, size: 10),
-                    const SizedBox(width: 2),
+                    Icon(Icons.eco, color: Colors.green, size: 10),
+                    SizedBox(width: 2),
                     Expanded(
                       child: Text(
-                        '$treesEquivalent tree${treesEquivalent > 1 ? 's' : ''}',
-                        style: const TextStyle(
+                        '🌱 Eco Route',
+                        style: TextStyle(
                           color: Colors.green,
                           fontSize: 8,
                           fontWeight: FontWeight.w500,

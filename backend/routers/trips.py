@@ -56,8 +56,9 @@ async def add_trip(
     STEP 3: Update user cumulative stats
     STEP 4: Return updated user stats in response
     """
-    # Calculate eco points and CO2 saved
-    eco_points = calculate_eco_points(trip_data.route_type, trip_data.distance)
+    # Use eco_points from frontend if provided, otherwise calculate server-side
+    # Frontend calculates more accurate eco points using the sophisticated algorithm
+    eco_points = trip_data.eco_points if trip_data.eco_points is not None else calculate_eco_points(trip_data.route_type, trip_data.distance)
     co2_saved = calculate_co2_saved(trip_data.distance)
     
     # Create trip record (STEP 2)

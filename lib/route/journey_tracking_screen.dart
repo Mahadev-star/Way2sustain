@@ -55,7 +55,8 @@ class _JourneyTrackingScreenState extends State<JourneyTrackingScreen>
   double _distanceCovered = 0.0;
   double _timeElapsed = 0.0;
   double _progress = 0.0;
-  bool _isJourneyActive = true;
+  bool _isJourneyActive = false; // Don't start automatically
+  bool _hasJourneyStarted = false; // Track if user pressed start
   bool _isPaused = false;
   Timer? _movementTimer;
   int _currentPointIndex = 0;
@@ -282,12 +283,11 @@ class _JourneyTrackingScreenState extends State<JourneyTrackingScreen>
     // Calculate distance to turn
     _distanceToNextTurn = const Distance().distance(currentPos, nextPos);
 
-    // Set instruction
+    // Set instruction - without distance for cleaner display
     if (turnDirection == 'straight') {
       _nextInstruction = 'Continue straight';
     } else {
-      _nextInstruction =
-          'Turn $turnDirection in ${_formatDistance(_distanceToNextTurn)}';
+      _nextInstruction = 'Turn $turnDirection';
     }
 
     // Show alert if within alert distance
@@ -313,7 +313,7 @@ class _JourneyTrackingScreenState extends State<JourneyTrackingScreen>
 
   void _showTurnAlert(String direction) {
     setState(() {
-      _alertMessage = '⚠️ Turn $direction in 100m';
+      _alertMessage = '⚠️ Turn $direction';
       _showAlert = true;
     });
 
@@ -338,6 +338,10 @@ class _JourneyTrackingScreenState extends State<JourneyTrackingScreen>
         final userId = int.parse(userIdStr);
         final distanceKm = widget.totalDistance / 1000;
         final durationMin = widget.totalDuration / 60;
+
+        // Calculate earned eco points based on journey progress
+        final earnedEcoPoints = (_progress * widget.ecoPoints).round();
+
         final routeType = widget.ecoPoints > 50
             ? 'eco'
             : (widget.ecoPoints > 25 ? 'balanced' : 'normal');
@@ -349,6 +353,7 @@ class _JourneyTrackingScreenState extends State<JourneyTrackingScreen>
           routeType: routeType,
           startLocation: widget.from,
           endLocation: widget.to,
+          ecoPoints: earnedEcoPoints,
         );
       }
     } catch (e) {
@@ -849,9 +854,88 @@ class _JourneyTrackingScreenState extends State<JourneyTrackingScreen>
                 ),
               ),
             ),
+
+          // Start Journey Button Overlay
+          if (!_hasJourneyStarted)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black54,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: brandGreen,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: brandGreen.withAlpha(128),
+                              blurRadius: 30,
+                              spreadRadius: 5,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.play_arrow,
+                          color: Colors.white,
+                          size: 60,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Ready to Start',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Tap to begin your eco-friendly journey',
+                        style: TextStyle(color: Colors.grey[400], fontSize: 16),
+                      ),
+                      const SizedBox(height: 32),
+                      ElevatedButton.icon(
+                        onPressed: _startJourney,
+                        icon: const Icon(Icons.directions_car, size: 28),
+                        label: const Text(
+                          'START JOURNEY',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: brandGreen,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 40,
+                            vertical: 16,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
+  }
+
+  /// Start the journey when user taps the Start button
+  void _startJourney() {
+    setState(() {
+      _hasJourneyStarted = true;
+      _isJourneyActive = true;
+    });
   }
 
   Widget _buildHeader() {

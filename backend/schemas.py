@@ -66,8 +66,8 @@ class TripBase(BaseModel):
 
 
 class TripCreate(TripBase):
-    """Trip creation - eco points and co2_saved calculated server-side"""
-    pass
+    """Trip creation - eco points can be passed from frontend or calculated server-side"""
+    eco_points: Optional[float] = Field(None, description="Eco points calculated by frontend")
 
 
 class TripResponse(BaseModel):

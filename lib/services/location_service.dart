@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:geolocator/geolocator.dart';
 
 class LocationService {
   static final LocationService _instance = LocationService._internal();
@@ -84,9 +85,63 @@ class LocationService {
     return nearby;
   }
 
-  /// Get current location (placeholder - use device GPS)
+  /// Get ALL EV stations from local JSON (without filtering by location)
+  Future<List<Map<String, dynamic>>> getAllEVStations() async {
+    await _loadEVStations();
+    if (_evStations == null || _evStations!.isEmpty) return [];
+
+    return _evStations!.map((station) {
+      final stationLoc = LatLng(
+        station['lat'] as double,
+        station['lng'] as double,
+      );
+      return {
+        'id': station['name'],
+        'name': station['name'],
+        'location': stationLoc,
+        'city': station['city'],
+        'state': station['state'],
+        'capacity': 'Unknown',
+      };
+    }).toList();
+  }
+
+  /// Get current location using device GPS
   Future<LatLng?> getCurrentLocation() async {
-    // This would integrate with geolocator package
-    return null;
+    try {
+      // Check if location services are enabled
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        return null;
+      }
+
+      // Check permission
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          return null;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        return null;
+      }
+
+      // Get current position with timeout
+      Position position =
+          await Geolocator.getCurrentPosition(
+            desiredAccuracy: LocationAccuracy.medium,
+          ).timeout(
+            const Duration(seconds: 15),
+            onTimeout: () {
+              throw Exception('Location request timed out');
+            },
+          );
+
+      return LatLng(position.latitude, position.longitude);
+    } catch (e) {
+      return null;
+    }
   }
 }

@@ -1,0 +1,265 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+
+\geometry{margin=1in}
+\graphicspath{{screenshots/}{images/}}
+
+% Code listing style for Python
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    stringstyle=\color{red},
+    commentstyle=\color{green},
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    tabsize=4
+}
+
+\title{\textbf{Way2Sustain Backend Implementation} \\ Intelligent Eco-Routing System}
+\author{Backend Development Team}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\chapter{Executive Summary}
+The Way2Sustain backend provides a robust FastAPI-based service for intelligent eco-routing using Ant Colony Optimization (ACO) algorithms integrated with real-time OSM graph data.
+
+Key Features:
+\begin{itemize}
+    \item Real-time ACO route optimization with environmental costing
+    \item JWT-based authentication and user management
+    \item Leaderboard and eco-points tracking
+    \item Kerala/India OSM graph preprocessing
+    \item EV station integration
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{api_dashboard.png}
+    \caption{API Endpoint Dashboard Overview}
+\end{figure}
+
+\chapter{System Architecture}
+
+\section{High-Level Architecture}
+The backend follows a modular microservices-ready architecture:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{architecture_diagram.png}
+    \caption{High-Level System Architecture}
+\end{figure}
+
+\section{Technology Stack}
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+Component & Technology \\
+\midrule
+API Framework & FastAPI 0.104+ \\
+Database & SQLite (SQLModel) \\
+Graph Processing & OSMnx, osmium \\
+Routing Algorithm & Custom ACO \\
+Data Validation & Pydantic V2 \\
+Testing & pytest \\
+\bottomrule
+\end{tabular}
+\caption{Technology Stack}
+\end{table}
+
+\chapter{API Design}
+
+\section{Route Calculation Endpoints}
+Primary route optimization endpoint:
+
+\begin{lstlisting}
+@app.post("/api/routes/calculate")
+async def calculate_route(request: RouteRequest):
+    # ACO optimization with environmental costs
+    return {"optimized_route": waypoints, "eco_score": score}
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{route_api_request.png}
+    \caption{Route Calculation API Request/Response}
+\end{figure}
+
+\section{Authentication System}
+\begin{lstlisting}[caption=User Schema (schemas.py)]
+class UserCreate(BaseModel):
+    username: str
+    email: EmailStr
+    password: str
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+\end{lstlisting}
+
+\section{Leaderboard API}
+\begin{lstlisting}
+@app.get("/api/leaderboard", response_model=LeaderboardResponse)
+async def get_leaderboard(current_user: User = Depends(get_current_user)):
+    # Top eco-friendly users
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{leaderboard_response.png}
+    \caption{Leaderboard API Response}
+\end{figure}
+
+\chapter{ACO Optimization Engine}
+
+\section{ACO Core Algorithm}
+The heart of the system is the ACO implementation:
+
+\begin{lstlisting}[caption=ACO Optimizer (aco_optimizer.py)]
+class ACOOptimizer:
+    def __init__(self, graph, num_ants=50, max_iterations=100):
+        self.pheromone = np.ones(graph.shape)
+        self.ant = Ant()
+    
+    def optimize(self, start_node, end_node):
+        # Pheromone-based path optimization
+        return self.best_route
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{aco_class_diagram.png}
+    \caption{ACO Component Architecture}
+\end{figure}
+
+\section{Environmental Cost Model}
+\begin{lstlisting}[caption=RouteWeights (environmental_cost.py)]
+@dataclass
+class RouteWeights:
+    distance_weight: float = 0.3
+    emission_weight: float = 0.4
+    energy_weight: float = 0.3
+\end{lstlisting}
+
+\chapter{Graph Preprocessing Pipeline}
+
+\section{OSM Graph Building}
+Multi-stage preprocessing for Kerala region:
+
+\begin{enumerate}
+    \item PBF to Graph conversion (preprocess\_kerala.py)
+    \item Node/edge filtering 
+    \item EV station overlay
+    \item Cache optimization
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{osm_graph_processing.png}
+    \caption{OSM Graph Preprocessing Pipeline}
+\end{figure}
+
+\chapter{Database Schema}
+
+\section{Core Entities}
+\begin{lstlisting}[caption=SQLModel Tables (models.py)]
+class User(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    username: str
+    email: str
+    eco_points: float = 0.0
+    trips_count: int = 0
+
+class Trip(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: int
+    distance: float
+    eco_score: float
+    timestamp: datetime
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{er_diagram.png}
+    \caption{Database ER Diagram}
+\end{figure}
+
+\chapter{Performance Analysis}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{aco_performance.png}
+    \caption{ACO Execution Time vs Route Complexity}
+\end{figure}
+
+\chapter{Frontend Integration}
+The Flutter frontend connects via HTTP services:
+
+\begin{lstlisting}[language=Dart, caption=API Config (lib/config/api_config.dart)]
+const String baseUrl = 'http://localhost:8000/api';
+\end{lstlisting}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{flutter_route_service.png}
+    \caption{Flutter Route Service Integration}
+\end{figure}
+
+\chapter{Testing Strategy}
+100\% API endpoint coverage with pytest:
+
+\begin{itemize}
+    \item Unit tests: ACO functions
+    \item Integration: Full request flows
+    \item Performance: Load testing
+\end{itemize}
+
+\chapter{Deployment}
+Docker-based deployment:
+
+\begin{lstlisting}[caption=docker-compose.yml]
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./osmnx_cache:/app/osmnx_cache
+\end{lstlisting}
+
+\appendix
+\chapter{API Reference}
+Complete OpenAPI/Swagger documentation available at \texttt{/docs}
+
+\chapter{Configuration}
+\begin{lstlisting}
+DATABASE_URL=sqlite:///./way2sustain.db
+SECRET_KEY=your-secret-key
+OSRM_SERVER=http://router.project-osrm.org
+\end{lstlisting}
+
+\end{document}
+

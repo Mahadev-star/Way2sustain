@@ -1,0 +1,111 @@
+# Way2Sustain Backend Implementation - Detailed Documentation Guide
+
+## 1. Title Page
+**Screenshot**: Backend architecture diagram (FastAPI + SQLite + ACO)
+- Include project logo
+- Title: 'Way2Sustain: Intelligent Eco-Routing Backend'
+- Subtitle: 'ACO-Optimized Sustainable Transportation System'
+- Authors and Date
+
+## 2. Table of Contents
+Auto-generated
+
+## 3. Executive Summary
+**Screenshot**: API endpoint overview dashboard
+- Key features: Real-time ACO routing, environmental impact scoring, user leaderboard
+- Architecture overview: FastAPI, SQLModel, OSMnx graphs
+- Performance metrics placeholder
+
+## 4. System Architecture
+### 4.1 High-Level Architecture
+**Screenshot**: Component diagram (Frontend → API → ACO → OSM Graph → DB)
+### 4.2 Technology Stack
+**Screenshot**: Tech stack icons/grid
+### 4.3 Data Flow Diagram
+**Screenshot**: Sequence diagram for route calculation request
+
+## 5. API Design & Endpoints
+### 5.1 Authentication Endpoints (backend/routers/auth.py)
+**Screenshot**: Postman collection or Swagger UI
+```
+POST /api/auth/register
+POST /api/auth/login
+```
+Code snippet of UserCreate schema
+
+### 5.2 Route Calculation API (backend/main.py)
+**Screenshot**: Route request/response JSON
+```
+POST /api/routes/calculate
+POST /api/routes/predict
+```
+RouteRequest Pydantic model
+
+### 5.3 Leaderboard & User Stats
+**Screenshot**: Leaderboard API response
+```
+GET /api/leaderboard
+GET /api/users/{id}/stats
+```
+
+### 5.4 Trips Management
+**Screenshot**: Trip creation flow
+
+## 6. Core Algorithms - Ant Colony Optimization (ACO)
+### 6.1 ACO Optimizer Architecture (backend/aco/aco_optimizer.py)
+**Screenshot**: ACO class diagram (ACOCore, Ant, Waypoint)
+### 6.2 Environmental Cost Model
+**Screenshot**: RouteWeights dataclass visualization
+### 6.3 Real-time Prediction Service
+**Screenshot**: Prediction pipeline flowchart
+
+## 7. Graph Preprocessing Pipeline
+### 7.1 OSM Data Processing (preprocess_kerala.py, preprocess_india_pbf.py)
+**Screenshot**: Before/after graph processing (nodes/edges count)
+### 7.2 EV Station Integration
+**Screenshot**: Indian EV stations map overlay
+
+## 8. Database Schema
+### 8.1 Core Tables (backend/models.py)
+**Screenshot**: ER diagram (User, Trip tables)
+```
+class User(SQLModel, table=True):
+class Trip(SQLModel, table=True):
+```
+### 8.2 Schema Definitions (backend/schemas.py)
+**Screenshot**: Pydantic models tree
+
+## 9. Performance & Optimization
+**Screenshot**: ACO execution time graphs (backend/aco_test_results.txt)
+**Screenshot**: API response time metrics
+
+## 10. Integration with Flutter Frontend
+### 10.1 API Configuration (lib/config/api_config.dart)
+**Screenshot**: Frontend service calls
+### 10.2 Real-time Updates
+
+## 11. Testing & Validation
+**Screenshot**: pytest coverage report
+**Screenshot**: API test results
+
+## 12. Deployment Guide
+**Screenshot**: Docker compose diagram
+
+## 13. Future Enhancements
+**Screenshot**: Roadmap timeline
+
+## Appendix
+- API Documentation (Swagger)
+- Environment Variables
+- Sample Requests/Responses
+- Graph Cache Structure (osmnx_cache/)
+
+**Screenshot Locations Summary**:
+1. Architecture diagrams (4 screenshots)
+2. API docs/Swagger (3 screenshots)
+3. Code snippets highlighted (6)
+4. Database diagrams (2)
+5. Performance graphs (3)
+6. Maps/visualizations (4)
+Total: ~22 screenshots
+

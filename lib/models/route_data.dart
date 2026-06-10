@@ -90,12 +90,6 @@ class RouteData {
   // Check if data is fresh (less than 15 minutes old)
   bool get isFresh => DateTime.now().difference(timestamp).inMinutes < 15;
 
-  // Calculate trees equivalent for CO2 savings
-  int get treesEquivalent {
-    // Average tree absorbs ~22kg CO2 per year
-    return (co2Emissions / 22000).ceil();
-  }
-
   // Get health recommendation based on AQI
   String get healthRecommendation {
     if (averageAQI <= 50) {

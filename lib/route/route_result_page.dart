@@ -287,47 +287,15 @@ class _RouteResultPageState extends State<RouteResultPage> {
             ),
             const SizedBox(height: 12),
             _buildDetailRow(
-              'CO₂ Emitted',
-              '${widget.routeData.co2Emissions.toStringAsFixed(0)}g',
-              Icons.co2,
-              Colors.brown,
-            ),
-            const SizedBox(height: 8),
-            _buildDetailRow(
-              'CO₂ Saved vs Petrol',
+              'CO₂ Saved',
               '${widget.routeData.co2Savings.toStringAsFixed(0)}g',
               Icons.eco,
               Colors.green,
             ),
-            const SizedBox(height: 8),
-            _buildDetailRow(
-              'Trees Equivalent',
-              '${widget.routeData.treesEquivalent} tree${widget.routeData.treesEquivalent > 1 ? 's' : ''}',
-              Icons.park,
-              Colors.green,
-            ),
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.green.withAlpha(26),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.info, color: Colors.green, size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'One tree absorbs ~22kg CO₂ per year. Your trip saved ${(widget.routeData.co2Savings / 1000).toStringAsFixed(2)}kg!',
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            const Text(
+              'Data Source: OpenWeather Air Pollution API',
+              style: TextStyle(color: Colors.grey, fontSize: 10),
             ),
           ],
         );
@@ -533,9 +501,9 @@ class _RouteResultPageState extends State<RouteResultPage> {
             ),
             _buildStatTile(
               'CO₂',
-              '${widget.routeData.co2Emissions.toStringAsFixed(0)}g',
-              Icons.co2,
-              Colors.brown,
+              '${widget.routeData.co2Savings.toStringAsFixed(0)}g',
+              Icons.eco,
+              Colors.green,
             ),
             _buildStatTile(
               'Eco Score',
@@ -583,11 +551,6 @@ class _RouteResultPageState extends State<RouteResultPage> {
                     '${widget.routeData.co2Savings.toStringAsFixed(0)}g',
                     'CO₂ Saved',
                     Icons.cloud_queue,
-                  ),
-                  _buildImpactItem(
-                    '${widget.routeData.treesEquivalent}',
-                    'Trees Equivalent',
-                    Icons.park,
                   ),
                   _buildImpactItem(
                     '${(widget.routeData.averageAQI).round()}',

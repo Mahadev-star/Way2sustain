@@ -28,23 +28,6 @@ class EcoPointsService {
   }
 
   // Store JWT token
-  Future<void> _storeToken(String token) async {
-    final userId = await _secureStorage.read(key: 'current_user_id');
-    if (userId != null) {
-      final existingData = await _secureStorage.read(
-        key: 'fastapi_user_$userId',
-      );
-      Map<String, dynamic> data = {};
-      if (existingData != null) {
-        data = jsonDecode(existingData);
-      }
-      data['token'] = token;
-      await _secureStorage.write(
-        key: 'fastapi_user_$userId',
-        value: jsonEncode(data),
-      );
-    }
-  }
 
   // ========== DASHBOARD ==========
 
@@ -187,6 +170,7 @@ class EcoPointsService {
     required String routeType,
     required String startLocation,
     required String endLocation,
+    required int ecoPoints,
   }) async {
     try {
       final token = await _getToken();
@@ -206,6 +190,7 @@ class EcoPointsService {
               'route_type': routeType,
               'start_location': startLocation,
               'end_location': endLocation,
+              'eco_points': ecoPoints,
             }),
           )
           .timeout(const Duration(seconds: 10));

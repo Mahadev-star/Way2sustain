@@ -41,7 +41,7 @@ class _HomePageState extends State<HomePage> {
   final EcoPointsService _ecoPointsService = EcoPointsService();
 
   // Your OpenWeatherMap API Key
-  static const String _apiKey = 'YOUR_OPENWEATHER_API_KEY';
+  static const String _apiKey = '8862c477a565239573ab15feae9184ad';
 
   // Palakkad coordinates
   static const double _palakkadLat = 10.7867;
